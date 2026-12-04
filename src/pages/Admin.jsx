@@ -164,6 +164,7 @@ export default function Admin() {
       if (status === "draft") {
         setDraftSuccess("Draft saved successfully");
         await fetchDrafts();
+        await fetchPublishedPosts();
       } 
     } catch (error) {
         console.error("Post submission failed:", error);
