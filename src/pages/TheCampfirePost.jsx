@@ -48,7 +48,7 @@ export default function TheCampfirePost() {
     setIsLoading(true);
     setError(null);
     setIs404(false);
-    fetch(`${API_BASE}/posts/${slug}`)
+    fetch(`${API_BASE}/lore/${slug}`)
       .then(res => {
         if (res.status === 404) {
           setIs404(true);
