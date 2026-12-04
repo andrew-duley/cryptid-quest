@@ -53,6 +53,74 @@ app.use(cors({
   credentials: true
 }));
 
+// Check if there is a valid admin session
+// TODO: Revisit authentication when adding user accounts
+// Currently isAuthed and isAdmin both reflect the admin session
+// Future users will need authentication without admin privileges
+app.get("/admin/me", (req, res) => {
+  if (req.session?.isAdmin === true) {
+    return res.json({ isAuthed: true, isAdmin: true});
+  }
+  return res.json({ isAuthed: false, isAdmin: false });
+});
+
+app.post("/admin/login", loginLimiter, async (req, res, next) => {
+  try {
+    const { email, password } = req.body ?? {};
+
+    if (typeof(email) !== 'string' || typeof(password) !== 'string' || !email.trim() || password.length === 0) {
+      return res.status(400).json({ error: { status: 400, code: "INVALID_CREDENTIALS_FORMAT", message: "Email and password must be strings" } });
+    }
+
+    const baseSql = "SELECT id, email, password_hash, role FROM users WHERE email = $1"
+
+    const result = await pool.query(baseSql, [email.trim().toLowerCase()]);
+
+    if (result.rows.length === 0) {
+      return res.status(401).json({ error: { status: 401, code: "DENIED", message: "Login denied" } }); 
+    }
+
+    if (result.rows[0].role !== "admin") {
+      return res.status(401).json({ error: { status: 401, code: "DENIED", message: "Login denied" } })
+    }
+
+    const passwordMatch = await bcrypt.compare(password, result.rows[0].password_hash);
+
+    if (!passwordMatch) {
+       return res.status(401).json({ error: { status: 401, code: "DENIED", message: "Login denied" } }); 
+    }
+
+    req.session.regenerate(err => {
+      if (err) return next(err);
+
+      req.session.isAdmin = true;
+      req.session.userId = result.rows[0].id;
+      req.session.role = result.rows[0].role;
+      req.session.save(err => {
+        if (err) return next(err);
+        return res.status(200).json({ data: {message: "Login Successful"} });
+      });
+    });
+  }
+  catch (err) {
+      return next(err);
+  }
+});
+
+app.post("/admin/logout", (req, res, next) => {
+  req.session.destroy(err => {
+    if (err) return next(err);
+    res.clearCookie("cq.sid", {
+      path: "/",
+      httpOnly: true,
+      secure: true,
+      sameSite: "none"
+    });
+
+    return res.status(200).json({ data: {message: "Logout successful"} });
+  });
+});
+
 // Security: admin post data must never be accessible without authentication.
 app.get("/admin/posts", requireAdminSession, async (req, res, next) => {
 
@@ -178,79 +246,8 @@ app.get("/lore/:slug", async (req, res, next) => {
   } 
 });
 
-// Check if there is a valid admin session
-// TODO: Revisit authentication when adding user accounts
-// Currently isAuthed and isAdmin both reflect the admin session
-// Future users will need authentication without admin privileges
-app.get("/admin/me", (req, res) => {
-  if (req.session?.isAdmin === true) {
-    return res.json({ isAuthed: true, isAdmin: true});
-  }
-  return res.json({ isAuthed: false, isAdmin: false });
-});
-
-// TODO: Add rate limiting to prevent brute-force login attempts.
-// Check that email and password match
-app.post("/admin/login", loginLimiter, async (req, res, next) => {
-  console.log("Client IP:", req.ip);
-  try {
-    const { email, password } = req.body ?? {};
-
-    if (typeof(email) !== 'string' || typeof(password) !== 'string' || !email.trim() || password.length === 0) {
-      return res.status(400).json({ error: { status: 400, code: "INVALID_CREDENTIALS_FORMAT", message: "Email and password must be strings" } });
-    }
-
-    const baseSql = "SELECT id, email, password_hash, role FROM users WHERE email = $1"
-
-    const result = await pool.query(baseSql, [email.trim().toLowerCase()]);
-
-    if (result.rows.length === 0) {
-      return res.status(401).json({ error: { status: 401, code: "DENIED", message: "Login denied" } }); 
-    }
-
-    if (result.rows[0].role !== "admin") {
-      return res.status(401).json({ error: { status: 401, code: "DENIED", message: "Login denied" } })
-    }
-
-    const passwordMatch = await bcrypt.compare(password, result.rows[0].password_hash);
-
-    if (!passwordMatch) {
-       return res.status(401).json({ error: { status: 401, code: "DENIED", message: "Login denied" } }); 
-    }
-
-    req.session.regenerate(err => {
-      if (err) return next(err);
-
-      req.session.isAdmin = true;
-      req.session.userId = result.rows[0].id;
-      req.session.role = result.rows[0].role;
-      req.session.save(err => {
-        if (err) return next(err);
-        return res.status(200).json({ data: {message: "Login Successful"} });
-      });
-    });
-  }
-  catch (err) {
-      return next(err);
-  }
-});
-
-// TODO: Verify clearCookie uses cookie options consistent
-// with session.js so logout reliably clears the cookie.
-app.post("/admin/logout", (req, res) => {
-  req.session.destroy(err => {
-    if (err) {
-      console.log("There was a problem logging out");
-      return res.status(500).json({ error: { message: "Logout failed" } });
-    }
-    res.clearCookie("cq.sid");
-
-    return res.status(200).json({ data: {message: "Logout successful"} });
-  })
-});
-
 app.post("/admin/posts", requireAdminSession,  async (req, res, next) => {
-  let { title, slug, body, category, status="draft", hero_image_url, hero_image_alt } = req.body ?? {};
+  let { title, slug, body, category, status="draft", content_type, hero_image_url, hero_image_alt } = req.body ?? {};
 
   function normalizeString(input) {
     return String(input ?? "")
@@ -262,17 +259,14 @@ app.post("/admin/posts", requireAdminSession,  async (req, res, next) => {
       .replace(/^-+|-+$/g, "");
   }
 
-// TODO: Define content types and category structure
-// before changing category normalization or defaults.
+  // TODO: Define content types and category structure
+  // before changing category normalization or defaults.
+  // Keep existing category handling until database changes are planned.
 
-// TODO: Add content_type to distinguish Campfire and Development Log.
-// Reevaluate whether category is needed at all.
-// Keep existing category handling until database changes are planned.
-category = (category ?? "").trim() || "Field-notes";
-  title = (title ?? "").trim();
+  title = (String(title) ?? "").trim();
   slug = normalizeString(slug);
   body = (body ?? "").trim();
-  category = (category ?? "").trim() || "Field-notes";
+  category = (category ?? "").trim() || null;
   // category = normalizeString(category);
 
   hero_image_url = (hero_image_url ?? "").trim() || null;

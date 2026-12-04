@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 
 import TiptapEditor from '../components/TiptapEditor';
@@ -36,11 +35,15 @@ export default function Admin() {
   const [draftsLoading, setDraftsLoading] = useState(false);
   const [publishedPostsLoading, setPublishedPostsLoading] = useState(false);
 
-  const [drafts, setDrafts] = useState([]);
-  const [selectedDraft, setSelectedDraft] = useState(null);
+  // const [drafts, setDrafts] = useState([]);
+  // const [selectedDraft, setSelectedDraft] = useState(null);
 
+  // const [publishedPosts, setPublishedPosts] = useState([]);
+  // const [selectedPublishedPost, setSelectedPublishedPost] = useState(null);
+
+  const [drafts, setDrafts] = useState([]);
   const [publishedPosts, setPublishedPosts] = useState([]);
-  const [selectedPublishedPost, setSelectedPublishedPost] = useState(null);
+  const [selectedPost, setSelectedPost] = useState(null);
 
   const headers = { "Content-Type": "application/json" };  
 
@@ -65,11 +68,11 @@ export default function Admin() {
       })
   }
 
-  function handleEmail(e) {
+  function handleEmailChange(e) {
     setEmail(e.target.value);
   }
 
-  function handlePassword(e) {
+  function handlePasswordChange(e) {
     setPassword(e.target.value)
   }
 
@@ -90,27 +93,23 @@ export default function Admin() {
     setBody(newHtml);
   }
 
-  function handleTitle(e) {
+  function handleTitleChange(e) {
     setTitle(e.target.value);
   }
 
-  function handleBody(e) {
-    setBody(e.target.value);
-  }
-
-  function handleCategory(e) {
+  function handleCategoryChange(e) {
     setCategory(e.target.value);
   }
 
-  async function handleHeroImageUrl(e) {
+  function handleHeroImageUrlChange(e) {
     setHeroImageUrl(e.target.value);
   }
 
-  async function handleHeroImageAlt(e) {
+  function handleHeroImageAltChange(e) {
     setHeroImageAlt(e.target.value);
   }
 
-  async function handlePostSubmit(status) {
+  async function handlePostSubmit(status, contentType) {
     setPostSuccess(null);
     setDraftSuccess(null);
    
@@ -125,8 +124,6 @@ export default function Admin() {
     let methodToUse;
     let urlToUse;
 
-    const selectedPost = selectedDraft ?? selectedPublishedPost;
-
     if (selectedPost) {
       methodToUse = "PUT";
       urlToUse = `${API_BASE}/admin/posts/${selectedPost.id}`;
@@ -136,7 +133,7 @@ export default function Admin() {
     }
 
     try {
-      const res = await fetch(urlToUse, { method: methodToUse, credentials: "include", headers, body: JSON.stringify({ title, body, category, status, hero_image_url: heroImageUrl, hero_image_alt: heroImageAlt })});
+      const res = await fetch(urlToUse, { method: methodToUse, credentials: "include", headers, body: JSON.stringify({ title, body, category, status, content_type: contentType, hero_image_url: heroImageUrl, hero_image_alt: heroImageAlt })});
 
       let json = null;
       
@@ -151,9 +148,9 @@ export default function Admin() {
       }
 
       if (status === "published") {
-        setPostSuccess("Post created successfully");
-        setSelectedPublishedPost(null);
-        setSelectedDraft(null);
+        setPostSuccess(selectedPost?.status === "published"
+          ? "Pust updated successfully"
+          : "Post created successfully");
         setTitle("");
         setHeroImageUrl("");
         setHeroImageAlt("");
@@ -168,10 +165,12 @@ export default function Admin() {
         setDraftSuccess("Draft saved successfully");
         await fetchDrafts();
       } 
+    } catch (error) {
+        console.error("Post submission failed:", error);
+        setError("Something went wrong. Please try again.");
     } finally {
         setIsSubmitting(false);
     }  
-    console.log("selectedDraft before submit:", selectedDraft);
   }
 
   async function fetchDrafts() {
@@ -198,9 +197,12 @@ export default function Admin() {
         return;
       }
 
-      setDrafts(json.data ?? []);
+      setDrafts(json.data);
+    } catch (error) {
+        console.error("Draft retrieval failed:", error);
+        setDraftsError("Something went wrong. Please try again.");
     } finally {
-      setDraftsLoading(false);
+        setDraftsLoading(false);
     }
   }
 
@@ -216,9 +218,8 @@ export default function Admin() {
       try {
         json = await res.json(); 
       }
-      catch (err) {
-        console.log("Error parsing JSON:", err);
-      }
+      catch {}
+
       if (!res.ok) {
         setPublishedPostsError(json?.error?.message ?? "Unable to fetch published posts"); 
         return;
@@ -229,60 +230,44 @@ export default function Admin() {
         return;
       }
 
-      setPublishedPosts(json.data ?? []);
+      setPublishedPosts(json.data);
+    } catch (error) {
+        console.error("Published post retrieval failed:", error);
+        setPublishedPostsError("Something went wrong. Please try again.");
     } finally {
-      setPublishedPostsLoading(false);
+        setPublishedPostsLoading(false);
     }
   }
 
   useEffect(() => {
-    fetchDrafts();
-  }, []);
+    if (authStatus === "authed") {
+      fetchDrafts();
+    }
+  }, [authStatus]);
 
   useEffect(() => {
-    fetchPublishedPosts();
-  }, []);
-
-  function onSelectedDraft(draft) {
-
-    const loadDraftIntoForm = () => {
-      setTitle(draft.title);
-      setHeroImageUrl(draft.hero_image_url);
-      setHeroImageAlt(draft.hero_image_alt);
-      setBody(draft.body);
-      setCategory(draft.category);
-      setSelectedDraft(draft);
-      setSelectedPublishedPost(null);
+    if (authStatus === "authed") {
+      fetchPublishedPosts();
     }
+  }, [authStatus]);
 
-    if (!title && !body) {
-      loadDraftIntoForm();
-    } else {
+  function onSelectedPost(post) {
 
-      if (confirm("Are you sure you want to load this draft? If so, make sure your current draft is saved.")) {
-        loadDraftIntoForm();
-      }
-    }
-  }
-
-  function onSelectedPublishedPost(post) {
-
-    const loadPublishedPostIntoForm = () => {
+    const loadPostIntoForm = () => {
       setTitle(post.title);
       setHeroImageUrl(post.hero_image_url);
       setHeroImageAlt(post.hero_image_alt);
       setBody(post.body);
       setCategory(post.category);
-      setSelectedPublishedPost(post);
-      setSelectedDraft(null);
+      setSelectedPost(post);
     }
 
     if (!title && !body) {
-      loadPublishedPostIntoForm();
+      loadPostIntoForm();
     } else {
 
-      if (confirm("Are you sure you want to load this published post?")) {
-        loadPublishedPostIntoForm();
+      if (confirm("Are you sure you want to load this post? Any unsaved changes will be lost.")) {
+        loadPostIntoForm();
       }
     }
   }
@@ -299,12 +284,51 @@ export default function Admin() {
       }
       setAuthStatus("guest");
     } catch (err) {
-      console.log("Logout error:", err);
+      console.log("Logout error:", err);This 
     }
   }
+
+  const loreDrafts = drafts.filter(loreDraft => loreDraft.content_type === 'lore');
+
+  const lorePublishedPosts = publishedPosts.filter(lorePost => lorePost.content_type === 'lore');
+
+  const devLogDrafts = drafts.filter(devLogDraft => devLogDraft.content_type === 'dev_log');
+
+  const devLogPublishedPosts = publishedPosts.filter(devLogPost => devLogPost.content_type === 'dev_log');
   
-  let draftsContent;
-  let publishedPostsContent;
+  const draftsContent = (filteredDrafts) => {
+
+    if (draftsLoading) {
+      return <p>Loading drafts...</p>
+    }
+
+    if (draftsError) {
+      return <p>{draftsError}</p>
+    }
+
+    if (filteredDrafts.length === 0) {
+      return <p>No drafts yet</p>
+    }
+
+    return <Drafts drafts={filteredDrafts} onSelectedPost={onSelectedPost} />
+  };
+
+  const publishedPostsContent = (filteredPublishedPosts) => {
+
+    if (publishedPostsLoading) {
+      return <p>Loading published posts...</p>
+    }
+
+    if (publishedPostsError) {
+      return <p>{publishedPostsError}</p>
+    }
+
+    if (filteredPublishedPosts.length === 0) {
+      return <p>No public posts yet</p>
+    }
+
+     return <PublishedPosts publishedPosts={filteredPublishedPosts} onSelectedPost={onSelectedPost} />
+  };
 
   // Logic of what to show in the drafts area
   if (draftsLoading) {
@@ -358,12 +382,12 @@ export default function Admin() {
             <form onSubmit={handleLoginSubmit}>
               <div className="admin__email">
                 <label htmlFor="email">Email:</label>
-                <input type="email" id="email" onChange={handleEmail} value={email} required />
+                <input type="email" id="email" onChange={handleEmailChange} value={email} required />
               </div>
               
               <div className="admin__password">
                 <label htmlFor="password">Password</label>
-                <input type="password"  id="password" onChange={handlePassword} value={password} required />
+                <input type="password"  id="password" onChange={handlePasswordChange} value={password} required />
               </div>
           
               <div>
@@ -380,17 +404,17 @@ export default function Admin() {
           <form className="admin__post-form">
             <div className="admin__title">
               <label htmlFor="title">Title:</label>
-              <input type="text" id="title" onChange={handleTitle} value={title} required />
+              <input type="text" id="title" onChange={handleTitleChange} value={title} required />
             </div>
 
             <div className="admin__hero-image">
               <div className="admin__hero-image--url">
                 <label htmlFor="hero-image-url">Hero Image URL:</label>
-                <input type="text" id="hero-image-url" onChange={handleHeroImageUrl} value={heroImageUrl} />
+                <input type="text" id="hero-image-url" onChange={handleHeroImageUrlChange} value={heroImageUrl} />
               </div>
               <div className="admin__hero-image--alt">
                 <label htmlFor="hero-image-alt">Hero Image Alt:</label>
-                <input type="text" id="hero-image-alt" onChange={handleHeroImageAlt} value={heroImageAlt} />
+                <input type="text" id="hero-image-alt" onChange={handleHeroImageAltChange} value={heroImageAlt} />
               </div>
             </div>
 
@@ -401,32 +425,57 @@ export default function Admin() {
 
             <div className="admin__category">
               <label htmlFor="category">Category:</label>
-              <input type="text" id="category" onChange={handleCategory} value={category} />
+              <input type="text" id="category" onChange={handleCategoryChange} value={category} />
             </div>
 
-            <div>
-              <button type="button" className="btn" onClick={() => {handlePostSubmit('published')}} disabled={isSubmitting}>
-                {isSubmitting ? "Posting..." : selectedPublishedPost ? "Update post" : "Publish post"}
-              </button>
-              <button type="button" className="btn" onClick={() => {handlePostSubmit('draft')}} disabled={isSubmitting}>
-                {isSubmitting ? "Saving..." : selectedPublishedPost ? "Unpublish to draft" : "Save draft"}
-              </button>
+            <div className="admin__post-actions">
+
+              <div className="admin__lore-actions">
+                <button type="button" className="btn" onClick={() => {handlePostSubmit('draft', 'lore')}} disabled={isSubmitting}>
+                {isSubmitting ? "Saving..." : selectedPost?.status === 'draft' ? "Update Lore Draft" : selectedPost?.status === 'published' ? "Unpublish to Lore Draft" : "Save as Lore Draft"}
+                </button>
+                <button type="button" className="btn" onClick={() => {handlePostSubmit('published', 'lore')}} disabled={isSubmitting}>
+                {isSubmitting ? "Posting..." : selectedPost?.status === 'published' ? "Update Lore Post" : "Publish Lore Post"}
+                </button>
+              </div>
+
+              <div className="admin__dev-log-actions">
+                <button type="button" className="btn" onClick={() => {handlePostSubmit('draft', 'dev_log')}} disabled={isSubmitting}>
+                {isSubmitting ? "Saving..." : selectedPost?.status === 'draft' ? "Update Dev Log Draft" : selectedPost?.status === 'published' ? "Unpublish to Dev Log Draft" : "Save as Dev Log Draft"}
+                </button>
+                <button type="button" className="btn" onClick={() => {handlePostSubmit('published', 'dev_log')}} disabled={isSubmitting}>
+                {isSubmitting ? "Posting..." : selectedPost?.status === 'published' ? "Update Dev Log Post" : "Publish Dev Log Post"}
+                </button>
+              </div>
             </div>
           </form>
 
-          <div className="posts drafts">
-            {draftsContent}
-          </div>
-
-          <div className="posts published">
-            {publishedPostsContent}
-          </div>
+          <section className="admin__posts">
+            <div className="admin__lore">
+              <div className="admin__lore-drafts">
+                {draftsContent(loreDrafts)}
+              </div>
+              <div className="admin__lore-published-posts">
+                {publishedPostsContent(lorePublishedPosts)}
+              </div>
+            </div>
+            
+            <div className="admin__dev-log">
+              <div className="admin__dev-log-drafts">
+                {draftsContent(devLogDrafts)}
+              </div>
+              <div className="admin__dev-log-published-posts">
+                {publishedPostsContent(devLogPublishedPosts)}
+              </div>
+            </div>
+          </section>
+          
         </Block>
       )}
 
       <Block title="Post Status">
-        {postSuccess && <p className="success">{postSuccess}</p>}
         {draftSuccess && <p className="success">{draftSuccess}</p>}
+        {postSuccess && <p className="success">{postSuccess}</p>}
       </Block>
 
       <Block title="Status/Errors">
