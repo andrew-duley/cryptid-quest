@@ -431,18 +431,22 @@ export default function Admin() {
           <section className="admin__posts">
             <div className="admin__lore">
               <div className="admin__lore-drafts">
+                <h3>Lore Drafts</h3>
                 {draftsContent(loreDrafts)}
               </div>
               <div className="admin__lore-published-posts">
+                <h3>Lore Published Posts</h3>
                 {publishedPostsContent(lorePublishedPosts)}
               </div>
             </div>
             
             <div className="admin__dev-log">
               <div className="admin__dev-log-drafts">
+                <h3>Dev Log Drafts</h3>
                 {draftsContent(devLogDrafts)}
               </div>
               <div className="admin__dev-log-published-posts">
+                <h3>Dev Log Published Posts</h3>
                 {publishedPostsContent(devLogPublishedPosts)}
               </div>
             </div>
