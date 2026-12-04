@@ -121,23 +121,29 @@ app.post("/admin/logout", (req, res, next) => {
   });
 });
 
+app.get("/admin/drafts", requireAdminSession, async (req, res, next) => {
+
+  const status = 'draft';
+
+  try {
+    const baseSql = `SELECT * FROM posts WHERE status = $1 ORDER BY created_at ASC LIMIT 10`;
+
+    const result = await pool.query(baseSql, [status]);
+    return res.status(200).json({ data: result.rows });
+  } catch (err) {
+      return next(err);
+  }
+});
+
 // Security: admin post data must never be accessible without authentication.
 app.get("/admin/posts", requireAdminSession, async (req, res, next) => {
 
-  const { content_type, status } = req.query;
-
-  if((content_type !== 'lore' && content_type !== 'devlog') || (status !== 'draft' && status !== 'published')) {
-    return res.status(400).json({ error: { status: 400,
-      code: "INVALID_QUERY_PARAMS", message: "Invalid content type or publication status" }
-    });
-  }
-
-  const sortOrder = status === 'draft' ? "ASC" : "DESC";
+  const status = 'published';
 
   try {
-    const baseSql = `SELECT id, title, created_at, category FROM posts WHERE content_type = $1 AND status = $2 ORDER BY created_at ${sortOrder} LIMIT 10`;
+    const baseSql = `SELECT * FROM posts WHERE status = $1 ORDER BY created_at DESC LIMIT 10`;
 
-    const result = await pool.query(baseSql, [content_type, status]);
+    const result = await pool.query(baseSql, [status]);
     return res.status(200).json({ data: result.rows });
   } catch (err) {
       return next(err);
