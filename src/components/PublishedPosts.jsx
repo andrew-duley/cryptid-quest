@@ -1,6 +1,6 @@
 import react from 'react';
 
-export default function PublishedPosts({ publishedPosts, onSelectedPublishedPost }) {
+export default function PublishedPosts({ publishedPosts, onSelectedPost }) {
   return(
     <ul>
       {publishedPosts.map(post => {
@@ -11,7 +11,7 @@ export default function PublishedPosts({ publishedPosts, onSelectedPublishedPost
         });
         const formattedCategory = post.category ?? "General";
         return <li key={post.id} className="post">
-          <button type="button" onClick={() => onSelectedPublishedPost(post)}>
+          <button type="button" onClick={() => onSelectedPost(post)}>
             <div className="post__title">
               {post.title}
             </div>

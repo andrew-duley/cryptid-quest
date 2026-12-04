@@ -1,6 +1,6 @@
 import react from 'react';
 
-export default function Drafts({ drafts, onSelectedDraft }) {
+export default function Drafts({ drafts, onSelectedPost }) {
   return(
     <ul>
       {drafts.map(draft => {
@@ -11,7 +11,7 @@ export default function Drafts({ drafts, onSelectedDraft }) {
         });
         const formattedCategory = draft.category ?? "General";
         return <li key={draft.id} className="draft">
-          <button type="button" onClick={() => onSelectedDraft(draft)}>
+          <button type="button" onClick={() => onSelectedPost(draft)}>
             <div className="draft__title">
               {draft.title}
             </div>
