@@ -330,28 +330,6 @@ export default function Admin() {
      return <PublishedPosts publishedPosts={filteredPublishedPosts} onSelectedPost={onSelectedPost} />
   };
 
-  // Logic of what to show in the drafts area
-  if (draftsLoading) {
-    draftsContent = <p>Loading drafts...</p>
-  } else if (draftsError) {
-    draftsContent = <p>{draftsError}</p>
-  } else if (drafts.length === 0) {
-    draftsContent = <p>No drafts yet</p>
-  } else {
-    draftsContent = <Drafts drafts={drafts} onSelectedDraft={onSelectedDraft} />
-  }
-
-  // Logic of what to show in the published posts area
-  if (publishedPostsLoading) {
-    publishedPostsContent = <p>Loading published posts...</p>
-  } else if (publishedPostsError) {
-    publishedPostsContent = <p>{publishedPostsError}</p>
-  } else if (publishedPosts.length === 0) {
-    publishedPostsContent = <p>No published posts yet</p>
-  } else {
-    publishedPostsContent = <PublishedPosts publishedPosts={publishedPosts} onSelectedPublishedPost={onSelectedPublishedPost} />
-  }
-
   return(
     <PageTemplate 
       slug="admin"
