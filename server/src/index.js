@@ -269,7 +269,7 @@ app.post("/admin/posts", requireAdminSession,  async (req, res, next) => {
   // before changing category normalization or defaults.
   // Keep existing category handling until database changes are planned.
 
-  title = (String(title) ?? "").trim();
+  title = String(title ?? "").trim();
   slug = normalizeString(slug);
   body = (body ?? "").trim();
   category = (category ?? "").trim() || null;
@@ -278,13 +278,22 @@ app.post("/admin/posts", requireAdminSession,  async (req, res, next) => {
   hero_image_url = (hero_image_url ?? "").trim() || null;
   hero_image_alt = (hero_image_alt ?? "").trim() || null;
 
-  // not sure what this check is doing. There is no option to tell it anything
   if(status !== "draft" && status !== "published") {
     return res.status(400).json({
       error: {
         status: 400,
         code: "INVALID_STATUS",
         message: "Status must be 'draft' or 'published'"
+      }
+    });
+  }
+
+  if (content_type !== 'lore' && content_type !== 'dev_log') {
+    return res.status(400).json({
+      error: {
+        status: 400,
+        code: "INVALID_CONTENT_TYPE",
+        message: "Content type must be 'lore' or 'dev_log'"
       }
     });
   }
@@ -309,7 +318,7 @@ app.post("/admin/posts", requireAdminSession,  async (req, res, next) => {
     return res.status(400).json({ error: { status: 400, code: "MISSING_FIELDS", message: `Missing required fields: ${missingFields.join(", ")}` } });
   } 
   try {
-    const result = await pool.query(`INSERT INTO posts (title, slug, body, category, excerpt, status, hero_image_url, hero_image_alt) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *`, [title, slug, body, category, autoExcerpt, status, hero_image_url, hero_image_alt]);
+    const result = await pool.query(`INSERT INTO posts (title, slug, body, category, status, content_type, excerpt, hero_image_url, hero_image_alt) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *`, [title, slug, body, category, status, content_type, autoExcerpt, hero_image_url, hero_image_alt]);
   
     return res.status(201).set("Location", `/posts/${slug}`).json({ data: result.rows[0] });
   } catch (err) {
@@ -326,7 +335,7 @@ app.post("/admin/posts", requireAdminSession,  async (req, res, next) => {
 // using the same logic as the POST route.
 app.put('/admin/posts/:id', requireAdminSession, async (req, res, next) => {
   const urlId = req.params.id;
-  let { title, body, category, status, hero_image_url, hero_image_alt } = req.body;
+  let { title, body, category, status, content_type, hero_image_url, hero_image_alt } = req.body;
   const safeCategory = category?.trim() || "Field-notes";
   const fields = [title, body, status];
 
@@ -343,14 +352,35 @@ app.put('/admin/posts/:id', requireAdminSession, async (req, res, next) => {
     });
   }
 
+  if (content_type !== 'lore' && content_type !== 'dev_log') {
+    return res.status(400).json({
+      error: {
+        status: 400,
+        code: "INVALID_CONTENT_TYPE",
+        message: "Content type must be 'lore' or 'dev_log'"
+      }
+    });
+  }
+
   if (
     !fields.every(field => typeof(field) === 'string' && field.trim()  !== "")
   ) {
     return res.status(400).json({ error: { status: 400, code: "MISSING_FIELDS", message: "One or more fields missing"} })
   }
 
+  // Auto generate excerpts here
+  const cleanedBody = body.replace(/\s+/g, ' ').trim();
+
+  let autoExcerpt;
+
+  if (cleanedBody.length <= 160) {
+    autoExcerpt = cleanedBody;
+  } else {
+    autoExcerpt = cleanedBody.slice(0, 160) + "...";
+  }
+
   try {
-    const didUpdate = await pool.query(`UPDATE posts SET title = $1, body = $2, category = $3, hero_image_url = $4, hero_image_alt = $5, status = $6 WHERE id = $7`, [ title, body, safeCategory, hero_image_url, hero_image_alt, status, urlId ]);
+    const didUpdate = await pool.query(`UPDATE posts SET title = $1, body = $2, category = $3, hero_image_url = $4, hero_image_alt = $5, status = $6, content_type = $7, excerpt = $8 WHERE id = $9`, [ title, body, safeCategory, hero_image_url, hero_image_alt, status, content_type, autoExcerpt, urlId ]);
 
     if (didUpdate.rowCount === 1) {
       return res.status(200).json({ data: {message: "Update successful"} });
