@@ -2,18 +2,18 @@ import { useEffect, useState, useMemo } from 'react';
 import { useParams } from 'react-router-dom'
 import DOMPurify from 'dompurify';
 
-import NotFound from './NotFound';
+import NotFound from './NotFound.jsx';
 
-import PageTemplate from '../layout/PageTemplate';
-import Block from '../layout/Block';
-import PageFooter from '../layout/PageFooter';
+import PageTemplate from '../layout/PageTemplate.jsx';
+import Block from '../layout/Block.jsx';
+import PageFooter from '../layout/PageFooter.jsx';
 
 import { IMAGE_WIDTHS_BACKGROUND, IMAGE_WIDTHS_HERO } from '../config/imageWidths.js';
-import Picture from '../components/Picture';
+import Picture from '../components/Picture.jsx';
  
 import '../scss/pages/_the-lore-post.scss';    
 
-export default function TheCampfirePost() {
+export default function TheLorePost() {
   const API_BASE = import.meta.env.VITE_API_BASE_URL;
 
   const [post, setPost] = useState();
@@ -22,26 +22,6 @@ export default function TheCampfirePost() {
   const [is404, setIs404] = useState(false);
 
   const { slug } = useParams();
-
-//   const fakePost = {
-//   id: 1,
-//   slug: "test-post",
-//   title: "Grumbit's Extremely Long Investigation",
-//   category: "Campfire",
-//   created_at: new Date().toISOString(),
-//   hero_image_url: null,
-//   hero_image_alt: "",
-//   body: Array(60)
-//     .fill(
-//       "<p>Grumbit adjusted his hat, checked his compass, consulted three maps, and announced that the expedition was proceeding exactly according to plan. Nobody believed him.</p>"
-//     )
-//     .join(""),
-// };
-
-// useEffect(() => {
-//   setPost(fakePost);
-//   setIsLoading(false);
-// }, []);
   
   useEffect(() => {
     setPost();
@@ -83,13 +63,11 @@ export default function TheCampfirePost() {
   if (is404) return <NotFound />
 
   if (error) return <p>{error}</p> 
-  
-  console.log("TheCampfirePost post:", post);
-  console.log("TheCampfirePost hero:", post?.hero_image_url);
 
   return(
     <PageTemplate className="the-lore-post" slug={`the-lore/${slug}`} title={post.title} narrow={true}>
-
+      
+      {/*This picture component is not working */}
       <Picture 
         imagePath="https://media.cryptid.quest/the-lore/post-backgrounds/northern-ocean/northern-ocean-"
         imageWidths={IMAGE_WIDTHS_BACKGROUND}
