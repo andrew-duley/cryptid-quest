@@ -27,7 +27,6 @@ import LongfireFour from './games/longfire-four/LongfireFour.jsx';
 import DypetsBrikker from './games/dypets-brikker/DypetsBrikker.jsx';
 import ControlledChaos from './games/controlled-chaos/ControlledChaos.jsx';
 
-
 export default function App() {
 
   return (
