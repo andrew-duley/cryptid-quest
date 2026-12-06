@@ -14,6 +14,8 @@ import Admin from './pages/Admin';
 
 import TheLore from './pages/TheLore.jsx';
 import TheLorePost from './pages/TheLorePost.jsx';
+import DevLog from './pages/DevLog.jsx';
+import DevLogPost from './pages/DevLogPost.jsx';
 import TheCrew from './pages/TheCrew.jsx';
 import CrewMember from './pages/CrewMember.jsx';
 import TheCrypt from './pages/TheCrypt.jsx';
@@ -41,6 +43,8 @@ export default function App() {
           <Route path="/admin" element={<Admin />} />
           <Route path="/the-lore" element={<TheLore />} />
           <Route path="/the-lore/:slug" element={<TheLorePost />} />
+          <Route path="/dev-log" element={<DevLog />} />
+          <Route path="/dev-log/:slug" element={<DevLogPost />} />
           <Route path="/the-crew" element={<TheCrew />} />
           <Route path="/the-crew/:slug" element={<CrewMember />} />
           <Route path="/the-crypt/cryptid-mixup" element={<CryptidMixup />} />

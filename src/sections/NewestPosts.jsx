@@ -50,7 +50,7 @@ export default function NewestPosts() {
         <div className="newest-posts">
           <div className="card-grid newest-posts__grid">
             {newestPosts.map(p => (
-              <PostCard key={p.id ?? p.slug} post={p} />
+              <PostCard key={p.id ?? p.slug} post={p} basePath="the-lore" />
             ))}
           </div>
         </div>

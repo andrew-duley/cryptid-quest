@@ -56,7 +56,7 @@ export default function TheLore() {
         fetchPriority="high"
       />
 
-      <Block label="The Lore" subtitle="Discover the characters, places, and stories that make up the Northern Fringe">
+      <Block label="The Lore" title="Discover the characters, places, and stories that make up the Northern Fringe">
 
         {isLoading && !error && ( 
           <p className="the-lore__loading">Loading posts...</p> 
@@ -75,10 +75,10 @@ export default function TheLore() {
 
       
       {!isLoading && !error && posts.length > 0 &&
-      <Block label="At the Fire">
+      <Block title="At the Fire">
         <div className="the-lore__newest-posts">
           {posts.slice(0, 3).map(p => (
-              <PostCard key={p.id ?? p.slug} post={p} />
+              <PostCard key={p.id ?? p.slug} post={p} basePath="the-lore" />
           ))}
         </div>
       </Block>}
@@ -87,7 +87,7 @@ export default function TheLore() {
       <Block title="More from the Fire">
         <div className="card-grid the-lore__archive-posts">
           {posts.slice(3).map(p => (
-            <PostCard key={p.id ?? p.slug} post={p} />
+            <PostCard key={p.id ?? p.slug} post={p} basePath="the-lore" />
           ))}
         </div>
       </Block>}

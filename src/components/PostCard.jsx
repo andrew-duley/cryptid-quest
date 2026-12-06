@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import { IMAGE_WIDTHS_HERO } from '../config/imageWidths.js';
 import Picture from '../components/Picture';
 
-export default function PostCard({ post }) {
+export default function PostCard({ post, basePath }) {
 
   const plainExcerpt = post.excerpt?.replace(/<[^>]*>/g, "") ?? "";
 
@@ -25,7 +25,7 @@ export default function PostCard({ post }) {
 
       <div className="post-card__body">
         <h2 className="post-card__title">
-          <Link to={`/the-lore/${post.slug}`} className="post-card__link">{post.title}</Link>
+          <Link to={`/${basePath}/${post.slug}`} className="post-card__link">{post.title}</Link>
         </h2>
 
         <section className="post-card__meta">
