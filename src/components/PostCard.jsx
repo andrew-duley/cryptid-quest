@@ -12,16 +12,18 @@ export default function PostCard({ post, basePath }) {
   return(
     <article className="post-card card">
       
-      <div className="post-card__media">
-        <Picture 
-          imagePath={post.hero_image_url}
-          imageWidths={IMAGE_WIDTHS_HERO}
-          alt={post.hero_image_alt}
-          className = "post-card__hero"
-          imgClassName = "post-card__hero-img"
-          loading="lazy"
-        />
-      </div>
+      {post?.hero_image_url && (
+        <div className="post-card__media">
+          <Picture 
+            imagePath={post.hero_image_url}
+            imageWidths={IMAGE_WIDTHS_HERO}
+            alt={post.hero_image_alt}
+            className = "post-card__hero"
+            imgClassName = "post-card__hero-img"
+            loading="lazy"
+          />
+        </div>
+      )}
 
       <div className="post-card__body">
         <h2 className="post-card__title">
@@ -29,10 +31,12 @@ export default function PostCard({ post, basePath }) {
         </h2>
 
         <section className="post-card__meta">
-        <span className="post-card__cat pill">{post.slug}</span>
-        <time dateTime={post.created_at}>
-          {new Date(post.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric' })}
-        </time>
+          {post?.category && (
+            <span className="post-card__cat pill">{post.category}</span>
+          )}
+          <time dateTime={post.created_at}>
+            {new Date(post.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric' })}
+          </time>
         </section>
 
         <p className="post-card__excerpt">{plainExcerpt}</p>

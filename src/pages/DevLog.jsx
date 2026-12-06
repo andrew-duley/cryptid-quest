@@ -64,7 +64,7 @@ export default function DevLog() {
       
       {!isLoading && !error && posts.length > 0 &&
       <Block title="Latest entries">
-        <div className="dev-log__newest-posts">
+        <div className="card-grid dev-log__newest-posts">
           {posts.map(p => (
               <PostCard key={p.id ?? p.slug} post={p} basePath="dev-log" />
           ))}
