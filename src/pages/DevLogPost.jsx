@@ -8,8 +8,8 @@ import PageTemplate from '../layout/PageTemplate.jsx';
 import Block from '../layout/Block.jsx';
 import PageFooter from '../layout/PageFooter.jsx';
 
-// import { IMAGE_WIDTHS_BACKGROUND, IMAGE_WIDTHS_HERO } from '../config/imageWidths.js';
-// import Picture from '../components/Picture.jsx';
+import { IMAGE_WIDTHS_HERO } from '../config/imageWidths.js';
+import Picture from '../components/Picture.jsx';
  
 import '../scss/pages/_dev-log-post.scss';    
 
@@ -28,7 +28,7 @@ export default function DevLogPost() {
     setIsLoading(true);
     setError(null);
     setIs404(false);
-    fetch(`${API_BASE}/lore/${slug}`)
+    fetch(`${API_BASE}/dev-log/${slug}`)
       .then(res => {
         if (res.status === 404) {
           setIs404(true);
@@ -65,34 +65,29 @@ export default function DevLogPost() {
   if (error) return <p>{error}</p> 
 
   return(
-    <PageTemplate className="the-lore-post" slug={`the-lore/${slug}`} title={post.title} narrow={true}>
-      
-      {/*This picture component is not working */}
-      <Picture 
-        imagePath="https://media.cryptid.quest/the-lore/post-backgrounds/northern-ocean/northern-ocean-"
-        imageWidths={IMAGE_WIDTHS_BACKGROUND}
-        className = "the-lore-post__background" 
-        imgClassName = "the-lore-post__background-img"
-        loading="eager"
-      />
+    <PageTemplate className="dev-log-post" slug={`dev-log/${slug}`} title={post.title} narrow={true}>
 
       <Block label="Meta data">
-        <div className="the-lore-post__meta">
-          <span>Filed in: {post.category} </span>
+        <div className="dev-log-post__meta">
+          {post?.category && (
+             <span>Filed in: {post.category} </span>
+          )}
           <time dateTime={post.created_at}>
             {new Date(post.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric' })}
           </time>
         </div>
-         <Picture 
-          imagePath={post.hero_image_url}
-          imageWidths={IMAGE_WIDTHS_HERO}
-          alt = {post.hero_image_alt}
-          className = "the-lore-post__hero" 
-          imgClassName = "the-lore-post__hero-img"
-          loading="eager"
-          fetchPriority="high"
-        />
-        <div className="the-lore-post__post"
+        {post?.hero_image_url && (
+          <Picture 
+            imagePath={post.hero_image_url}
+            imageWidths={IMAGE_WIDTHS_HERO}
+            alt = {post.hero_image_alt}
+            className = "dev-log-post__hero" 
+            imgClassName = "dev-log-post__hero-img"
+            loading="eager"
+            fetchPriority="high"
+          />
+        )}
+        <div className="dev-log-post__post"
           dangerouslySetInnerHTML={{ __html: safeHTML }}
         /> 
       </Block>
