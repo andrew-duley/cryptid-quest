@@ -198,7 +198,7 @@ app.get("/lore", async (req, res, next) => {
 
   if (!Number.isSafeInteger(postLimit) || postLimit < 1 || postLimit > 50) {
       return res.status(400).json({ error: { status: 400,
-      code: "INVALID_PAGE_NUMBER", message: "Invalid page number" }
+      code: "INVALID_POST_LIMIT", message: "Invalid post limit" }
     });
   }
 
@@ -240,6 +240,81 @@ app.get("/lore/:slug", async (req, res, next) => {
     const urlSlug = req.params.slug;
 
     const baseSql = "SELECT id, title, slug, category, body, created_at, hero_image_url, hero_image_alt FROM posts WHERE slug = $1 AND status = 'published' AND content_type = 'lore'";
+
+    const result = await pool.query(baseSql, [urlSlug]);
+
+    if (result.rows.length === 0) {
+      return res.status(404).json( { error: { status: 404, code: "POST_NOT_FOUND", message: "Post not found" } });
+    }
+    return res.status(200).json({ data: result.rows[0]});
+  } catch (err) {
+      return next(err);
+  } 
+});
+
+app.get("/dev-log", async (req, res, next) => {
+
+  let pageNumber = Number(req.query.page);
+  let postLimit = Number(req.query.limit);
+
+  if (req.query.page === undefined) {
+    pageNumber = 1;
+  }
+
+  if (req.query.limit === undefined) {
+    postLimit = 10;
+  }
+
+  if (!Number.isSafeInteger(pageNumber) || pageNumber < 1) {
+    return res.status(400).json({ error: { status: 400,
+    code: "INVALID_PAGE_NUMBER", message: "Invalid page number" }
+    });
+  }
+
+  if (!Number.isSafeInteger(postLimit) || postLimit < 1 || postLimit > 50) {
+      return res.status(400).json({ error: { status: 400,
+      code: "INVALID_POST_LIMIT", message: "Invalid post limit" }
+    });
+  }
+
+  const postOffset = (pageNumber - 1) * postLimit;
+
+  if(!Number.isSafeInteger(postOffset)) {
+    return res.status(400).json({ error: { status: 400,
+    code: "INVALID_OFFSET", message: "Invalid offset" }
+    });
+  }
+
+  try {
+    const baseSql = "SELECT id, title, slug, category, excerpt, created_at, hero_image_url, hero_image_alt FROM posts WHERE status = 'published' AND content_type = 'dev_log' ORDER BY created_at DESC, id DESC LIMIT $1 OFFSET $2";
+
+    const devLogPostCountSql = "SELECT COUNT(*) FROM posts WHERE status = 'published' AND content_type = 'dev_log'";
+
+    const result = await pool.query(baseSql, [postLimit, postOffset]);
+    const countResult = await pool.query(devLogPostCountSql);
+    const totalPosts = Number(countResult.rows[0].count);
+    const totalPages = Math.ceil(totalPosts / postLimit);
+    
+    return res.status(200).json({ 
+      data: result.rows,
+      meta: {
+        page: pageNumber, 
+        limit: postLimit,
+        totalPosts,
+        totalPages
+      } });
+
+  } catch (err) {
+      return next(err)
+  }
+});
+
+app.get("/dev-log/:slug", async (req, res, next) => {
+  try {
+
+    const urlSlug = req.params.slug;
+
+    const baseSql = "SELECT id, title, slug, category, body, created_at, hero_image_url, hero_image_alt FROM posts WHERE slug = $1 AND status = 'published' AND content_type = 'dev_log'";
 
     const result = await pool.query(baseSql, [urlSlug]);
 
