@@ -32,7 +32,8 @@ server/.env
 .env.*
 **/.env
 **/.env.*
-!.env.example        # keep a sample env file in repo
+# keep a sample env file in repo
+!.env.example        
 
 # Test & tooling caches (optional but nice)
 coverage/

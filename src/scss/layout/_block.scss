@@ -23,6 +23,11 @@
     max-width: 65ch;
   }
 
+  &__description {
+    margin: 0;
+    font-size: 1.8rem;
+  }
+
   &__dev-note {
     margin: 0 0 1rem;
     padding: .6rem .8rem;

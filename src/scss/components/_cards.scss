@@ -66,6 +66,7 @@
    ========= */
   
 .post-card {
+  margin-block: 2rem;
   transition: border-color .2s ease, box-shadow .2s ease;
 
   &:hover,
@@ -76,10 +77,25 @@
       0 0 .6rem rgba($color-accent-teal, .08);
   }
 
+  &__title {
+    margin: .5rem 0 0;
+    padding: 0 1rem;
+    font-size: clamp(1rem, 2.2vw, 1.25rem);
+  }
+
+  &__title a {
+    text-decoration: none;
+  }
+
   &__meta {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    margin-block: 1rem;
+    gap: .35rem .6rem;
+    margin-block: 1rem; 
+    padding: .75rem 1rem 0;
+    font-size: .9rem;
+    color: $color-text-muted;
   }
 
   &__link::after {
@@ -91,6 +107,24 @@
   .pill {
     margin-right: 1rem;
     border-color: rgba($color-accent-teal, .6);
+  }
+
+  &__excerpt {
+    margin: .35rem 0 0;
+    padding: 0 1rem;
+    color: $color-text-muted;
+    @include line-clamp(2);
+  }
+
+  &__more {
+    margin-top: auto;
+    padding: .75rem 1rem 1rem;
+    text-decoration: none;
+  }
+
+  &__more:hover {
+    text-decoration: underline;
+    text-decoration-color: $color-neon-green;
   }
 }
 

@@ -5,6 +5,7 @@ import Block from '../layout/Block.jsx';
 import PageFooter from '../layout/PageFooter.jsx';
 
 import PostCard from '../components/PostCard.jsx';
+import CraftTeaser from '../sections/CraftTeaser';
 
 import '../scss/pages/_dev-log.scss';  
 
@@ -44,7 +45,7 @@ export default function DevLog() {
   return(
     <PageTemplate slug="dev-log" title="Dev Log" description="A look behind the scenes at the development of Cryptid Quest" className="dev-log">
 
-      <Block label="Dev Log" title="Dev Log">
+      <Block label="Dev Log">
 
         {isLoading && !error && ( 
           <p className="dev-log__loading">Loading posts...</p> 
@@ -63,7 +64,7 @@ export default function DevLog() {
 
       
       {!isLoading && !error && posts.length > 0 &&
-      <Block title="Latest entries">
+      <Block title="Latest Entries">
         <div className="card-grid dev-log__newest-posts">
           {posts.map(p => (
               <PostCard key={p.id ?? p.slug} post={p} basePath="dev-log" />
@@ -79,6 +80,8 @@ export default function DevLog() {
           ))}
         </div>
       </Block>}
+
+      <CraftTeaser /> 
 
       <PageFooter />
     </PageTemplate>

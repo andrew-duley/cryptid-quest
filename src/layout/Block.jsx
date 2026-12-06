@@ -12,8 +12,9 @@ function makeIdFromTitle(title) {
 export default function Block({
   label,
   title, 
-  devNote,
   subtitle,
+  description,
+  devNote,
   actions,
   id, 
   children,
@@ -43,7 +44,7 @@ export default function Block({
           </h2>
         )}
 
-        {subtitle ? <p className="block__subtitle">{subtitle}</p> : null}
+        {subtitle ? <p className="block__description">{subtitle}</p> : null}
 
         {devNote ? <p className="block__dev-note">{devNote}</p> : null}
 

@@ -44,6 +44,7 @@ function Footer() {
         <section className="footer__column footer__column--3">
           <h2>Behind the Scenes</h2>
           <ul>
+            <li><NavLink to="/dev-log">Dev Log</NavLink></li>
             <li><a href="https://github.com/andrew-duley" target="_blank" rel="noopener noreferrer">GitHub</a></li>
             <li><a href="https://www.linkedin.com/in/andrew-duley/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
           </ul>

@@ -47,8 +47,9 @@
   &__description {
     line-height: 1.6;
     max-width: 60ch;
-    margin-bottom: 1.6rem;
+    margin-block: 1.6rem;
     color: $color-text-muted;
+    font-size: 1.8rem;
   }
 
   &__meta {

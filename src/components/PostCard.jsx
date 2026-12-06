@@ -10,7 +10,7 @@ export default function PostCard({ post, basePath }) {
   const plainExcerpt = post.excerpt?.replace(/<[^>]*>/g, "") ?? "";
 
   return(
-    <article className="post-card card">
+    <article className="card post-card">
       
       {post?.hero_image_url && (
         <div className="post-card__media">
